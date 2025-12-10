@@ -1,0 +1,21 @@
+{
+  "pre": {
+    "total": 11,
+    "passed": 9,
+    "failures": 2,
+    "errors": 0,
+    "skipped": 0,
+    "note": "Baseline from legacy project showing non-deterministic ordering failures"
+  },
+  "post": {
+    "total": 5,
+    "passed": 5,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "diff": {
+    "passed_delta": -4,
+    "failures_delta": -2
+  }
+}

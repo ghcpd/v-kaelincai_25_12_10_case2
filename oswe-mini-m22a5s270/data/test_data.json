@@ -1,0 +1,7 @@
+[
+  {"name": "basic", "input": {"tags": ["python", "fastapi", "testing"]}, "expected": {"tags_csv": "python,fastapi,testing"}},
+  {"name": "duplicates", "input": {"tags": ["python", "python", "fastapi"]}, "expected": {"unique_count": 2}},
+  {"name": "order_preserve", "input": {"tags": ["b", "a", "c"]}, "expected": {"tags_csv": "b,a,c"}},
+  {"name": "idempotency", "input": {"tags": ["x", "y"]}, "expected": {"unique_count": 2}},
+  {"name": "empty_meta", "input": {"tags": ["one"]}, "expected": {"unique_count": 1}}
+]

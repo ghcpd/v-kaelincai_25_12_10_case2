@@ -1,0 +1,191 @@
+{
+  "test_cases": [
+    {
+      "id": "tc-001",
+      "name": "Idempotent Tag Aggregation (Happy Path)",
+      "description": "Same input across 5 calls produces identical deterministic output",
+      "request": {
+        "tags": ["python", "fastapi", "testing", "async", "api"],
+        "idempotencyKey": "test-idempotency-001"
+      },
+      "expected_output": {
+        "tags_csv": "api,async,fastapi,python,testing",
+        "unique_count": 5,
+        "status": "SUCCESS"
+      },
+      "preconditions": ["Service running", "In-memory store initialized"],
+      "steps": [
+        "POST /v2/aggregate-tags with request (Attempt 1)",
+        "Record response tags_csv, requestId, canonical_hash",
+        "Repeat with same request (Attempts 2-5)",
+        "Compare all responses"
+      ],
+      "assertions": [
+        "All 5 responses have identical tags_csv",
+        "tags_csv is alphabetically sorted",
+        "Canonical hashes match",
+        "Attempts 2-5 have from_cache=true"
+      ]
+    },
+    {
+      "id": "tc-002",
+      "name": "Deduplication Consistency",
+      "description": "Dedup + sort are idempotent: dedup result re-submitted yields same count",
+      "request": {
+        "tags": ["python", "python", "fastapi", "python", "testing", "fastapi", "async"]
+      },
+      "expected_output": {
+        "tags_csv": "async,fastapi,python,testing",
+        "unique_count": 4,
+        "status": "SUCCESS"
+      },
+      "preconditions": ["Service running"],
+      "steps": [
+        "POST /v2/aggregate-tags with duplicated tags",
+        "Record unique_count and tags_csv",
+        "Extract unique tags from response",
+        "Re-submit as new request",
+        "Compare counts"
+      ],
+      "assertions": [
+        "First response: unique_count=4",
+        "Second response: unique_count=4",
+        "No double-dedup or count mismatch"
+      ]
+    },
+    {
+      "id": "tc-003",
+      "name": "Cross-Process Consistency",
+      "description": "3 processes with PYTHONHASHSEED=0,1,2 produce identical output",
+      "request": {
+        "tags": ["alpha", "beta", "gamma", "delta", "epsilon"]
+      },
+      "expected_output": {
+        "tags_csv": "alpha,beta,delta,epsilon,gamma",
+        "unique_count": 5,
+        "status": "SUCCESS"
+      },
+      "preconditions": ["3 service instances with different PYTHONHASHSEED values"],
+      "steps": [
+        "Launch 3 service instances (PYTHONHASHSEED=0,1,2)",
+        "POST identical request to each",
+        "Collect tags_csv and canonical_hash",
+        "Compare across instances"
+      ],
+      "assertions": [
+        "All 3 instances return identical tags_csv",
+        "All 3 instances return identical canonical_hash",
+        "No divergence despite different hash seeds"
+      ]
+    },
+    {
+      "id": "tc-004",
+      "name": "Audit Log Completeness",
+      "description": "All requests (including duplicates) are logged for audit trail",
+      "request_sequence": [
+        {"tags": ["request", "1"]},
+        {"tags": ["request", "2"], "idempotencyKey": "dup-test"},
+        {"tags": ["request", "2"], "idempotencyKey": "dup-test"},
+        {"tags": ["request", "3"]},
+        {"tags": ["request", "4"]}
+      ],
+      "expected_audit_records": 5,
+      "unique_request_ids": 4,
+      "cache_hits": 1,
+      "preconditions": ["Service running", "Audit logging enabled"],
+      "steps": [
+        "Submit 5 requests sequentially",
+        "Query GET /v2/audit-log",
+        "Verify all requests logged (including duplicates)",
+        "Check requestId uniqueness",
+        "Verify cache hit count"
+      ],
+      "assertions": [
+        "5 audit records created",
+        "4 unique requestIds (request 2 duplicate has same ID)",
+        "1 cache hit detected",
+        "All records contain timestamp, input_tags_count, output_unique_count"
+      ]
+    },
+    {
+      "id": "tc-005",
+      "name": "Error Handling & Validation",
+      "description": "Malformed requests are rejected with 400 status and error code",
+      "test_cases": [
+        {
+          "input": {"tags": null},
+          "expected_status": 400,
+          "expected_error_code": "VALIDATION_ERROR"
+        },
+        {
+          "input": {"tags": []},
+          "expected_status": 400,
+          "expected_error_code": "VALIDATION_ERROR"
+        },
+        {
+          "input": {"tags": [123]},
+          "expected_status": 400,
+          "expected_error_code": "VALIDATION_ERROR"
+        },
+        {
+          "input": {"tags": ["x" + ("y" * 257)]},
+          "expected_status": 400,
+          "expected_error_code": "VALIDATION_ERROR",
+          "description": "Tag exceeds 256 character limit"
+        }
+      ],
+      "preconditions": ["Service running"],
+      "steps": [
+        "POST each invalid request to /v2/aggregate-tags",
+        "Capture response status and error_code"
+      ],
+      "assertions": [
+        "All requests return 400 Bad Request",
+        "All responses include error_code",
+        "All responses include requestId for debugging"
+      ]
+    }
+  ],
+  "canonical_cases": [
+    {
+      "name": "Simple 3-Tag Case",
+      "input": {"tags": ["c", "a", "b"]},
+      "expected_output": {
+        "tags_csv": "a,b,c",
+        "unique_count": 3
+      }
+    },
+    {
+      "name": "With Duplicates",
+      "input": {"tags": ["x", "y", "x", "z", "y"]},
+      "expected_output": {
+        "tags_csv": "x,y,z",
+        "unique_count": 3
+      }
+    },
+    {
+      "name": "Single Tag",
+      "input": {"tags": ["only"]},
+      "expected_output": {
+        "tags_csv": "only",
+        "unique_count": 1
+      }
+    },
+    {
+      "name": "Large Set (100 tags, 10 unique)",
+      "input": {"tags": ["tag-0", "tag-1", "tag-2", "tag-3", "tag-4", "tag-5", "tag-6", "tag-7", "tag-8", "tag-9"]},
+      "expected_output": {
+        "tags_csv": "tag-0,tag-1,tag-2,tag-3,tag-4,tag-5,tag-6,tag-7,tag-8,tag-9",
+        "unique_count": 10
+      }
+    },
+    {
+      "name": "Already Sorted",
+      "input": {"tags": ["apple", "banana", "cherry"]},
+      "expected_output": {
+        "tags_csv": "apple,banana,cherry",
+        "unique_count": 3
+      }
+    }
+  ]
+}

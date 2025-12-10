@@ -1,0 +1,27 @@
+[
+    {
+        "tags": ["python", "fastapi", "testing"],
+        "expected_csv": "fastapi,python,testing",
+        "expected_count": 3
+    },
+    {
+        "tags": ["a", "b", "c", "a", "b"],
+        "expected_csv": "a,b,c",
+        "expected_count": 3
+    },
+    {
+        "tags": ["single"],
+        "expected_csv": "single",
+        "expected_count": 1
+    },
+    {
+        "tags": ["z", "y", "x", "z"],
+        "expected_csv": "x,y,z",
+        "expected_count": 3
+    },
+    {
+        "tags": ["duplicate", "duplicate", "duplicate"],
+        "expected_csv": "duplicate",
+        "expected_count": 1
+    }
+]

@@ -1,0 +1,22 @@
+[
+  {
+    "name": "healthy_path",
+    "payload": {"organizer": "alice@example.com", "start_iso": "2025-01-01T09:00:00Z", "end_iso": "2025-01-01T10:00:00Z", "title": "Dental check"}
+  },
+  {
+    "name": "idempotency_case",
+    "payload": {"organizer": "bob@example.com", "start_iso": "2025-01-02T09:00:00Z", "end_iso": "2025-01-02T09:30:00Z", "title": "1:1 sync", "idempotency_key": "abc-123"}
+  },
+  {
+    "name": "transient_fail_then_success",
+    "payload": {"organizer": "carol@example.com", "start_iso": "2025-01-03T10:00:00Z", "end_iso": "2025-01-03T10:45:00Z", "title": "Team retro"}
+  },
+  {
+    "name": "timeout_case",
+    "payload": {"organizer": "dan@example.com", "start_iso": "2025-01-04T08:00:00Z", "end_iso": "2025-01-04T08:30:00Z", "title": "Flight call"}
+  },
+  {
+    "name": "permanent_fail_case",
+    "payload": {"organizer": "eve@example.com", "start_iso": "2025-01-05T12:00:00Z", "end_iso": "2025-01-05T12:30:00Z", "title": "Legal"}
+  }
+]

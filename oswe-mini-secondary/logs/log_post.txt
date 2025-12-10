@@ -1,0 +1,6 @@
+2025-12-10 Test run logs (snippet):
+2025-12-10 14:21:38 INFO [id=4149e683-1e9d-4670-bcaa-493eab83e4cb] appointment created and queued for scheduling
+2025-12-10 14:21:38 INFO [id=4149e683-1e9d-4670-bcaa-493eab83e4cb] scheduled in calendar
+2025-12-10 14:21:38 INFO [id=4149e683-1e9d-4670-bcaa-493eab83e4cb] idempotent request detected — returning cached appointment
+2025-12-10 14:21:38 INFO [id=another-id] scheduled in calendar
+

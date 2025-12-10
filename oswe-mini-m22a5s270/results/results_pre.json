@@ -1,0 +1,8 @@
+{
+  "total": 11,
+  "passed": 9,
+  "failures": 2,
+  "errors": 0,
+  "skipped": 0,
+  "note": "Baseline from legacy project showing non-deterministic ordering failures"
+}

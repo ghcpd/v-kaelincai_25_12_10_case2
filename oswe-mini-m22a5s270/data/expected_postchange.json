@@ -1,0 +1,7 @@
+{
+  "basic": {"tags_csv": "python,fastapi,testing", "unique_count": 3},
+  "duplicates": {"unique_count": 2},
+  "order_preserve": {"tags_csv": "b,a,c"},
+  "idempotency": {"unique_count": 2},
+  "empty_meta": {"unique_count": 1}
+}

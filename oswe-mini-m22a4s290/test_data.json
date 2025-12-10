@@ -1,0 +1,21 @@
+[
+  {
+    "name": "basic_preserve",
+    "payload": {"tags": ["python", "fastapi", "testing", "python"]},
+    "mode": "preserve",
+    "expected": {"tags_csv": "python,fastapi,testing", "unique_count": 3}
+  },
+  {
+    "name": "basic_sorted",
+    "payload": {"tags": ["b", "a", "c"]},
+    "mode": "sorted",
+    "expected": {"tags_csv": "a,b,c", "unique_count": 3}
+  },
+  {
+    "name": "idempotency",
+    "payload": {"tags": ["one", "two", "one"]},
+    "mode": "preserve",
+    "idempotency_key": "idem-zzz",
+    "expected": {"tags_csv": "one,two", "unique_count": 2}
+  }
+]

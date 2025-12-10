@@ -1,0 +1,5 @@
+[
+  {"client_id":"client-A","requested_time":"2025-12-20T10:00:00Z","idempotency_key":"case-1"},
+  {"client_id":"client-B","requested_time":"2025-12-21T11:00:00Z","idempotency_key":"case-2"},
+  {"client_id":"client-C","requested_time":"2025-12-22T12:00:00Z","idempotency_key":"case-3"}
+]

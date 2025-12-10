@@ -1,0 +1,7 @@
+{
+    "aggregated_metrics": {
+        "success_rate": 100,
+        "retry_counts": 0,
+        "idempotency_assertions": "passed"
+    }
+}
